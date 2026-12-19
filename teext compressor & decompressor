@@ -1,51 +1,66 @@
-    """Read one encoded character and return it with the next index."""
-    if index >= len(data):
-        raise CompressionError("Missing character after run count.")
+def decompress_line(text):
+    result = ""
+    i = 0
 
-    character = data[index]
-    if character == "\\":
-        if index + 1 >= len(data):
-            raise CompressionError("The compressed text ends with an incomplete escape.")
-        return data[index + 1], index + 2
+    while i < len(text):
+        if not text[i].isdigit():
+            raise ValueError("Invalid compressed data: count expected")
 
-    return character, index + 1
+        count = 0
+        while i < len(text) and text[i].isdigit():
+            count = count * 10 + int(text[i])
+            i += 1
 
+        if count < 1:
+            raise ValueError("Invalid character count")
 
-def count_run(text, start):
-    """Count identical consecutive characters from the given position."""
-    end = start + 1
-    while end < len(text) and text[end] == text[start]:
-        end += 1
-    return end - start
+        if i >= len(text):
+            raise ValueError("Invalid compressed data: missing character")
 
+        if text[i] == "\\":
+            i += 1
+            if i >= len(text):
+                raise ValueError("Invalid escape sequence")
+            char = text[i]
+            if not (char.isdigit() or char == "\\"):
+                raise ValueError("Invalid escape sequence")
+        else:
+            char = text[i]
 
-def encode_run(count, character):
-    """Encode one run as count followed by its escaped character."""
-    return str(count) + escape_character(character)
+        result += char * count
+        i += 1
 
-
-def compress_text(text):
-    """Compress a string using run-length encoding."""
-    if not isinstance(text, str):
-        raise TypeError("compress_text() expects a string.")
-
-    encoded_parts = []
-    index = 0
-    while index < len(text):
-        run_length = count_run(text, index)
-        encoded_parts.append(encode_run(run_length, text[index]))
-        index += run_length
-
-    return "".join(encoded_parts)
+    return result
 
 
-def parse_count(data, index):
-    """Parse a positive multi-digit count beginning at index."""
-    start = index
-    while index < len(data) and data[index].isascii() and data[index].isdigit():
-        index += 1
+def main():
+    while True:
+        print("\n===== TEXT COMPRESSOR & DECOMPRESSOR =====")
+        print("1. Compress file")
+        print("2. Decompress file")
+        print("3. Exit")
 
-    if start == index:
-        raise CompressionError(f"Expected a number at position {start}.")
+        choice = input("Choose an option: ").strip()
 
-    count = int(data[start:index])
+        if choice == "1":
+            input_file = input("Enter input filename: ").strip()
+            output_file = input("Enter output filename: ").strip()
+            try:
+                compress_file(input_file, output_file)
+            except OSError as e:
+                print("File error:", e)
+        elif choice == "2":
+            input_file = input("Enter input filename: ").strip()
+            output_file = input("Enter output filename: ").strip()
+            try:
+                decompress_file(input_file, output_file)
+            except (OSError, ValueError) as e:
+                print("Error:", e)
+        elif choice == "3":
+            break
+        else:
+            print("Invalid option.")
+
+
+if __name__ == "__main__":
+    main()
