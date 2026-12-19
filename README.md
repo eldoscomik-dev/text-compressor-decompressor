@@ -49,6 +49,10 @@ backslash so that the decoder does not confuse them with run counts.
 For example, in `Room 1000`, the literal digit `1` is encoded as `\1`,
 and each literal `0` is encoded as `\0`.
 
+
+##Project presentation## [Text_Compressor_Project_Presentation (2).pptx](https://github.com/user-attachments/files/36584656/Text_Compressor_Project_Presentation.2.pptx)
+
+
 ## Project Structure
 
 ``` text
