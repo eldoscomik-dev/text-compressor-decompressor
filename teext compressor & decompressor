@@ -1,0 +1,51 @@
+    """Read one encoded character and return it with the next index."""
+    if index >= len(data):
+        raise CompressionError("Missing character after run count.")
+
+    character = data[index]
+    if character == "\\":
+        if index + 1 >= len(data):
+            raise CompressionError("The compressed text ends with an incomplete escape.")
+        return data[index + 1], index + 2
+
+    return character, index + 1
+
+
+def count_run(text, start):
+    """Count identical consecutive characters from the given position."""
+    end = start + 1
+    while end < len(text) and text[end] == text[start]:
+        end += 1
+    return end - start
+
+
+def encode_run(count, character):
+    """Encode one run as count followed by its escaped character."""
+    return str(count) + escape_character(character)
+
+
+def compress_text(text):
+    """Compress a string using run-length encoding."""
+    if not isinstance(text, str):
+        raise TypeError("compress_text() expects a string.")
+
+    encoded_parts = []
+    index = 0
+    while index < len(text):
+        run_length = count_run(text, index)
+        encoded_parts.append(encode_run(run_length, text[index]))
+        index += run_length
+
+    return "".join(encoded_parts)
+
+
+def parse_count(data, index):
+    """Parse a positive multi-digit count beginning at index."""
+    start = index
+    while index < len(data) and data[index].isascii() and data[index].isdigit():
+        index += 1
+
+    if start == index:
+        raise CompressionError(f"Expected a number at position {start}.")
+
+    count = int(data[start:index])
